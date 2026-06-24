@@ -1,0 +1,35 @@
+name: Reporte Diario Kommo CRM
+
+on:
+  schedule:
+    # Ejecutar cada día de lunes a viernes a las 8:00 AM (hora Ciudad de México, UTC-6)
+    # En UTC eso equivale a las 14:00 UTC
+    - cron: '0 14 * * 1-5'
+
+  # También permite ejecutarlo manualmente desde GitHub
+  workflow_dispatch:
+
+jobs:
+  send-report:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias
+        run: pip install requests
+
+      - name: Ejecutar reporte
+        env:
+          KOMMO_SUBDOMAIN: ${{ secrets.KOMMO_SUBDOMAIN }}
+          KOMMO_TOKEN:     ${{ secrets.KOMMO_TOKEN }}
+          GMAIL_USER:      ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASS:  ${{ secrets.GMAIL_APP_PASS }}
+          EMAIL_TO:        ${{ secrets.EMAIL_TO }}
+        run: python kommo_report.py
